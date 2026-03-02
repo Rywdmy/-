@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>李传纹口头禅博物馆</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #0f172a;
+            overflow-x: hidden;
+        }
+        .pixel-font { font-family: 'ZCOOL KuaiLe', cursive; }
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%);
+            background-size: 100% 4px;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none; z-index: 50;
+            animation: scanlineMove 10s linear infinite;
+        }
+        @keyframes scanlineMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        .float { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .glitch {
+            position: relative;
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9, 2px 2px #ff00c1;
+            animation: glitch-anim2 1s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(30px, 9999px, 10px, 0); }
+            20% { clip: rect(80px, 9999px, 90px, 0); }
+            40% { clip: rect(20px, 9999px, 60px, 0); }
+            60% { clip: rect(90px, 9999px, 30px, 0); }
+            80% { clip: rect(10px, 9999px, 80px, 0); }
+            100% { clip: rect(60px, 9999px, 40px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(60px, 9999px, 40px, 0); }
+            20% { clip: rect(10px, 9999px, 80px, 0); }
+            40% { clip: rect(90px, 9999px, 30px, 0); }
+            60% { clip: rect(20px, 9999px, 60px, 0); }
+            80% { clip: rect(80px, 9999px, 90px, 0); }
+            100% { clip: rect(30px, 9999px, 10px, 0); }
+        }
+        .catchphrase-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+        }
+        .catchphrase-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #f472b6;
+            box-shadow: 0 20px 40px -10px rgba(244, 114, 182, 0.5);
+        }
+        .catchphrase-card.active {
+            border-color: #22d3ee;
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.6);
+        }
+        #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .cursor-blink { animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .progress-fill { transition: width 0.5s ease-out; }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .heartbeat { animation: heartbeat 1.5s ease-in-out infinite; }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+        .animate-spin-slow { animation: spin 3s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen relative">
+    <div class="scanlines"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <header class="relative z-10 pt-12 pb-8 px-4 text-center">
+        <div class="inline-block mb-4">
+            <span class="px-4 py-1 rounded-full bg-pink-500/20 text-pink-400 text-sm font-bold border border-pink-500/30 animate-pulse">🎮 现已收录 5 句经典台词</span>
+        </div>
+        <h1 class="text-5xl md:text-7xl font-black mb-4 pixel-font glitch text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500" data-text="李传纹口头禅博物馆">李传纹口头禅博物馆</h1>
+        <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            记录一位传奇男子的语言艺术 · <span id="typewriter" class="text-cyan-400"></span><span class="cursor-blink">|</span>
+        </p>
+        
+        <div class="mt-8 flex justify-center gap-8 flex-wrap">
+            <div class="bg-slate-800/50 px-6 py-3 rounded-2xl border border-slate-700">
+                <div class="text-2xl font-bold text-cyan-400" id="total-clicks">0</div>
+                <div class="text-xs text-slate-500 uppercase tracking-wider">总播放次数</div>
+            </div>
+            <div class="bg-slate-800/50 px-6 py-3 rounded-2xl border border-slate-700">
+                <div class="text-2xl font-bold text-pink-400" id="collection-progress">0%</div>
+                <div class="text-xs text-slate-500 uppercase tracking-wider">收藏完成度</div>
+            </div>
+            <div class="bg-slate-800/50 px-6 py-3 rounded-2xl border border-slate-700">
+                <div class="text-2xl font-bold text-purple-400">Lv.<span id="user-level">1</span></div>
+                <div class="text-xs text-slate-500 uppercase tracking-wider">传纹学者等级</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 max-w-7xl mx-auto px-4 pb-20">
+        <div class="flex justify-center mb-12 gap-2 flex-wrap">
+            <button onclick="filterCards('all')" class="filter-btn active px-6 py-2 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/50 hover:bg-cyan-500/30 transition-all text-sm font-bold" data-filter="all">全部展示</button>
+            <button onclick="filterCards('daily')" class="filter-btn px-6 py-2 rounded-full bg-slate-800 text-slate-400 border border-slate-700 hover:border-cyan-500/50 transition-all text-sm font-bold" data-filter="daily">日常用语</button>
+            <button onclick="filterCards('emotional')" class="filter-btn px-6 py-2 rounded-full bg-slate-800 text-slate-400 border border-slate-700 hover:border-pink-500/50 transition-all text-sm font-bold" data-filter="emotional">情感表达</button>
+            <button onclick="filterCards('mysterious')" class="filter-btn px-6 py-2 rounded-full bg-slate-800 text-slate-400 border border-slate-700 hover:border-purple-500/50 transition-all text-sm font-bold" data-filter="mysterious">神秘领域</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cards-container">
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group" data-category="daily" data-id="1" onclick="activateCard(1)">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">👅</div>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-900/50 px-2 py-1 rounded">#日常嘲讽</span>
+                </div>
+                <h3 class="text-3xl font-black mb-2 text-yellow-400 pixel-font group-hover:shake">啧啧</h3>
+                <p class="text-slate-400 text-sm mb-4">表达一种居高临下的审视与微妙的嫌弃，通常伴随着摇头动作。</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500"><span>使用频率</span><span class="text-yellow-400">极高</span></div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-yellow-400 to-orange-500 progress-fill" style="width: 95%"></div></div>
+                </div>
+                <button onclick="event.stopPropagation(); playPhrase(1)" class="mt-6 w-full py-3 rounded-xl bg-slate-800 hover:bg-yellow-500/20 border border-slate-700 hover:border-yellow-500/50 text-yellow-400 font-bold transition-all flex items-center justify-center gap-2 group-hover:shadow-lg group-hover:shadow-yellow-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>播放语音
+                </button>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>已播放 <span id="count-1">0</span> 次</span><span class="text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity">点击收藏</span></div>
+            </div>
+
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group" data-category="emotional" data-id="2" onclick="activateCard(2)">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform float">😂</div>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-900/50 px-2 py-1 rounded">#气氛组</span>
+                </div>
+                <h3 class="text-3xl font-black mb-2 text-green-400 pixel-font">哈哈哈</h3>
+                <p class="text-slate-400 text-sm mb-4">万能社交润滑剂，无论好不好笑都能发出，展现极强的求生欲。</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500"><span>尴尬指数</span><span class="text-green-400">中等</span></div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-green-400 to-emerald-600 progress-fill" style="width: 75%"></div></div>
+                </div>
+                <button onclick="event.stopPropagation(); playPhrase(2)" class="mt-6 w-full py-3 rounded-xl bg-slate-800 hover:bg-green-500/20 border border-slate-700 hover:border-green-500/50 text-green-400 font-bold transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>播放语音
+                </button>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>已播放 <span id="count-2">0</span> 次</span><span class="text-green-500 opacity-0 group-hover:opacity-100 transition-opacity">点击收藏</span></div>
+            </div>
+
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group" data-category="emotional" data-id="3" onclick="activateCard(3)">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform heartbeat">💝</div>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-900/50 px-2 py-1 rounded">#商务客套</span>
+                </div>
+                <h3 class="text-3xl font-black mb-2 text-pink-400 pixel-font">love u too</h3>
+                <p class="text-slate-400 text-sm mb-4">标准敷衍式回应，用于快速结束情感对话，实则内心毫无波动。</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500"><span>真诚度</span><span class="text-pink-400">待检测</span></div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-pink-500 to-rose-600 progress-fill" style="width: 30%"></div></div>
+                </div>
+                <button onclick="event.stopPropagation(); playPhrase(3)" class="mt-6 w-full py-3 rounded-xl bg-slate-800 hover:bg-pink-500/20 border border-slate-700 hover:border-pink-500/50 text-pink-400 font-bold transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>播放语音
+                </button>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>已播放 <span id="count-3">0</span> 次</span><span class="text-pink-500 opacity-0 group-hover:opacity-100 transition-opacity">点击收藏</span></div>
+            </div>
+
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group" data-category="mysterious" data-id="4" onclick="activateCard(4)">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">🤫</div>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-900/50 px-2 py-1 rounded">#神秘代码</span>
+                </div>
+                <h3 class="text-3xl font-black mb-2 text-purple-400 pixel-font">羞羞的事情</h3>
+                <p class="text-slate-400 text-sm mb-4">永远只存在于口头上的神秘活动，具体细节成谜，可能是指加班。</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500"><span>神秘指数</span><span class="text-purple-400">MAX</span></div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-purple-500 to-indigo-600 progress-fill" style="width: 100%"></div></div>
+                </div>
+                <button onclick="event.stopPropagation(); playPhrase(4)" class="mt-6 w-full py-3 rounded-xl bg-slate-800 hover:bg-purple-500/20 border border-slate-700 hover:border-purple-500/50 text-purple-400 font-bold transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>播放语音
+                </button>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>已播放 <span id="count-4">0</span> 次</span><span class="text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity">点击收藏</span></div>
+            </div>
+
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group" data-category="emotional" data-id="5" onclick="activateCard(5)">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-400 to-pink-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-110 transition-transform">🥰</div>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-900/50 px-2 py-1 rounded">#群发消息</span>
+                </div>
+                <h3 class="text-3xl font-black mb-2 text-red-400 pixel-font">天天想你</h3>
+                <p class="text-slate-400 text-sm mb-4">海王式广撒网用语，配合群发功能使用效果更佳，建议配合"love u too"服用。</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500"><span>群发概率</span><span class="text-red-400">99%</span></div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-red-400 to-pink-600 progress-fill" style="width: 99%"></div></div>
+                </div>
+                <button onclick="event.stopPropagation(); playPhrase(5)" class="mt-6 w-full py-3 rounded-xl bg-slate-800 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/50 text-red-400 font-bold transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>播放语音
+                </button>
+                <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>已播放 <span id="count-5">0</span> 次</span><span class="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">点击收藏</span></div>
+            </div>
+
+            <div class="catchphrase-card rounded-3xl p-6 cursor-pointer group border-dashed border-2 border-slate-600 bg-slate-900/30" data-id="combo" onclick="playCombo()">
+                <div class="flex flex-col items-center justify-center h-full text-center">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 flex items-center justify-center text-3xl mb-4 animate-spin-slow shadow-lg shadow-purple-500/50">🎭</div>
+                    <h3 class="text-2xl font-bold mb-2 text-white pixel-font">终极连招</h3>
+                    <p class="text-slate-500 text-sm mb-4">集齐所有口头禅后解锁</p>
+                    <div id="combo-status" class="text-xs text-slate-600 bg-slate-800 px-3 py-1 rounded-full">未解锁</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-16 bg-slate-900 rounded-2xl border border-slate-700 p-6 font-mono text-sm">
+            <div class="flex items-center gap-2 mb-4 border-b border-slate-800 pb-2">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <span class="ml-2 text-slate-500">传纹语言分析终端 v2.0</span>
+            </div>
+            <div id="terminal-output" class="h-32 overflow-y-auto text-slate-400 space-y-1">
+                <div class="text-green-400">> 系统初始化完成...</div>
+                <div class="text-cyan-400">> 正在加载李传纹语料库...</div>
+                <div class="text-slate-500">> 等待用户交互...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="relative z-10 text-center pb-8 text-slate-600 text-sm">
+        <p>© 2024 李传纹全球粉丝后援会 | 仅供娱乐，请勿当真</p>
+        <p class="mt-2 text-xs">Made with 🤣 by Friends</p>
+    </footer>
+
+    <script>
+        const phrases = ["啧啧，这代码写得...", "哈哈哈不错不错", "love u too~", "做些羞羞的事情...", "天天想你哦~"];
+        let phraseIndex = 0, charIndex = 0, isDeleting = false;
+        const typewriterElement = document.getElementById('typewriter');
+        
+        function typeWriter() {
+            const currentPhrase = phrases[phraseIndex];
+            if (isDeleting) {
+                typewriterElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typewriterElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+            let typeSpeed = isDeleting ? 50 : 100;
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500;
+            }
+            setTimeout(typeWriter, typeSpeed);
+        }
+        typeWriter();
+
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                this.color = `rgba(${Math.random() * 100 + 100}, ${Math.random() * 100 + 150}, 255, ${Math.random() * 0.5})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 50; i++) particles.push(new Particle());
+        }
+        initParticles();
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        let collectedCards = new Set();
+        let playCounts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
+        let totalClicks = 0;
+        
+        const phraseResponses = {
+            1: ["啧啧，这操作...", "啧啧啧，不行不行", "啧啧，有点东西"],
+            2: ["哈哈哈", "哈哈哈哈哈哈", "哈！哈！哈！"],
+            3: ["love u too~", "love you too baby", "u too~"],
+            4: ["做些羞羞的事情...", "羞羞的事情要开始了", "今晚...羞羞"],
+            5: ["天天想你", "真的天天想你", "每天都在想你呢"]
+        };
+
+        function activateCard(id) {
+            document.querySelectorAll('.catchphrase-card').forEach(card => card.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            collectedCards.add(id);
+            updateProgress();
+        }
+
+        function playPhrase(id) {
+            playCounts[id]++;
+            totalClicks++;
+            document.getElementById(`count-${id}`).textContent = playCounts[id];
+            document.getElementById('total-clicks').textContent = totalClicks;
+            
+            const terminal = document.getElementById('terminal-output');
+            const responses = phraseResponses[id];
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            const newLine = document.createElement('div');
+            newLine.className = 'text-cyan-400';
+            newLine.textContent = `> 播放: "${randomResponse}" [第${playCounts[id]}次]`;
+            terminal.appendChild(newLine);
+            terminal.scrollTop = terminal.scrollHeight;
+            
+            const card = document.querySelector(`[data-id="${id}"]`);
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => card.style.transform = '', 100);
+            
+            if (Object.values(playCounts).every(count => count > 0)) {
+                document.getElementById('combo-status').textContent = '已解锁！点击释放';
+                document.getElementById('combo-status').className = 'text-xs text-cyan-400 bg-cyan-900/30 px-3 py-1 rounded-full animate-pulse';
+            }
+            updateProgress();
+        }
+
+        function playCombo() {
+            if (!Object.values(playCounts).every(count => count > 0)) {
+                alert('请先播放所有口头禅后再来尝试终极连招！');
+                return;
+            }
+            const terminal = document.getElementById('terminal-output');
+            const comboLine = document.createElement('div');
+            comboLine.className = 'text-pink-400 font-bold';
+            comboLine.textContent = '> ⚡ 终极连招释放: 啧啧...哈哈哈...love u too...做些羞羞的事情...天天想你！';
+            terminal.appendChild(comboLine);
+            terminal.scrollTop = terminal.scrollHeight;
+            document.body.style.animation = 'shake 0.5s';
+            setTimeout(() => document.body.style.animation = '', 500);
+            alert('🎉 恭喜！你已解锁李传纹完全体！');
+        }
+
+        function updateProgress() {
+            const progress = Math.min(100, (collectedCards.size / 5) * 100);
+            document.getElementById('collection-progress').textContent = Math.floor(progress) + '%';
+            document.getElementById('user-level').textContent = Math.floor(totalClicks / 5) + 1;
+        }
+
+        function filterCards(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-cyan-500/20', 'text-cyan-400', 'border-cyan-500/50');
+                btn.classList.add('bg-slate-800', 'text-slate-400', 'border-slate-700');
+                if (btn.dataset.filter === category) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-400', 'border-slate-700');
+                    btn.classList.add('active', 'bg-cyan-500/20', 'text-cyan-400', 'border-cyan-500/50');
+                }
+            });
+            
+            document.querySelectorAll('.catchphrase-card[data-id]:not([data-id="combo"])').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => card.style.display = 'none', 300);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
